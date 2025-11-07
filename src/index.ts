@@ -1,10 +1,9 @@
 import { createIoCContainer } from "./ioc";
-import type { User, ApiConfig } from "./types";
+import type { User } from "./types";
 
-const renderUsers = async (config: ApiConfig, ioc: any) => {
-  // here i register config as a constant value
-  ioc.register("apiConfig", config);
+const ioc = createIoCContainer();
 
+const renderUsers = async () => {
   // Here i resolve usersService with all dependencies injected
   const usersService = ioc.resolve("Users");
   const users = await usersService.getUsers();
@@ -21,12 +20,11 @@ const app = () => {
   const config = (window as any).__CONFIG__;
   delete (window as any).__CONFIG__;
 
-  const ioc = createIoCContainer();
-  renderUsers(config.api, ioc);
+  ioc.register("apiConfig", config.api);
+  renderUsers();
 };
 
 window.onload = () => {
-  const ioc = createIoCContainer();
   const logger = ioc.resolve("Logger");
   logger.info("Page is loaded.");
 
